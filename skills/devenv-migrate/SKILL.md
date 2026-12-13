@@ -10,7 +10,8 @@ the move.
 
 Run every command through the project shell from the repository root
 (`devenv shell -- <command>`). The banner it prints is status, not the
-command's result; `devenv-setup` has the shell, pin and template details.
+command's result; `devenv-shell` has the shell details, and `devenv-setup` has
+the pin and template details.
 
 ## Phase 0 - inventory the old setup
 
