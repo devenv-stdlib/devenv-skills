@@ -155,13 +155,6 @@ scaffold directories, and `stdlib/gitignore/templates/`, so installed skills
 are not linted. The end-of-file and trailing-whitespace hooks exclude
 `devenv.lock`.
 
-To keep hooks off a directory of verbatim source material, set both layers:
-
-```nix
-git-hooks.excludes = [ "^docs/source/" ];
-treefmt.config.settings.global.excludes = [ "docs/source/*" ];
-```
-
 ## Signed commits
 
 Signed commits (`commit.gpgsign = true`) work with the hooks unchanged.
