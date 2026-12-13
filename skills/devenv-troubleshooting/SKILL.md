@@ -122,6 +122,7 @@ check that tells you it is fixed. Delete entries there as they are fixed.
 | An option cannot be set from the command line | devenv `-O` supports no list-of-strings type - `devenv-setup` |
 | `devenv.lock` changed after an input override | expected side effect - `devenv-setup` |
 | A commit ran another worktree's hooks | `references/known-issues.md` |
+| The tag-hook test hangs | signed tags inherit the global git config - `references/known-issues.md` |
 
 ## Useful commands
 

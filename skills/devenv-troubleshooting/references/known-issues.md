@@ -1,9 +1,13 @@
 # Known issues at the 2.4.0 pin
 
-Framework issues seen at commit `d463871` (devenv-stdlib, devenv 2.4.0), with
-the workaround and a way to tell they are fixed. Template issues are marked
-with the template commit (`f4df0e1`). Keep this list short: delete an entry
-once its "fixed when" check passes.
+These are open defects of the framework at commit `d463871` (devenv-stdlib,
+devenv 2.4.0). They are listed so an agent applies the workaround instead of
+fighting the symptom, for as long as version 2 of the framework is unfinished.
+Each entry names the workaround and a "Fixed when" check; delete the entry
+when that check passes at the project's pin.
+
+Defects of the project template are tracked in the template's own repository
+(`devenv-stdlib/devenv-stdlib-template`).
 
 ## A commit ran another worktree's hooks
 
@@ -88,41 +92,6 @@ once its "fixed when" check passes.
 - **Fixed when:** `.copier-answers.yml` is in the framework's global excludes
   and `treefmt --ci` leaves a rendered answers file untouched.
 
-## The template ships without typos configuration
-
-- **Symptom:** a hook run rewrites a valid identifier in a rendered project.
-- **Cause:** the template ships no `typos.toml` while treefmt runs typos in
-  write mode.
-- **Workaround:** see the typos rule in
-  `../../devenv-hooks/references/hooks-in-practice.md`: read the diff, restore
-  the file, add the word under `[default.extend-words]`, commit `typos.toml`
-  first.
-- **Observed at:** template `f4df0e1`.
-- **Fixed when:** a fresh render passes `prek run --all-files` without
-  rewriting identifiers.
-
-## The first hook run flags template files
-
-- **Symptom:** the scaffold commit predates hook installation (hooks arrive
-  with the first shell entry), and the template does not render a
-  formatter-clean project, so the first hook run fails on template files.
-- **Workaround:** treat the first hook run as a formatting commit of its own,
-  and review what it changed before committing it.
-- **Observed at:** template `f4df0e1`.
-- **Fixed when:** a fresh render passes `prek run --all-files` unchanged.
-
-## The template's AGENTS.md describes an old skills flow
-
-- **Symptom:** its "Agent skills" paragraph tells the reader to install skills
-  with an external skills CLI.
-- **Cause:** the framework now has its own skills entity: declarations in
-  `skills/`, a pin in `skills.lock.json`, and the `skills:install` /
-  `skills:update` tasks.
-- **Workaround:** read `docs/content/skills.md` in the pin instead.
-- **Observed at:** template `f4df0e1`.
-- **Fixed when:** the paragraph names the framework's skills declarations and
-  lock.
-
 ## `forge` is not a Rust compiler
 
 - **Symptom:** `supported.rust.compilers = [ "forge" ]` installs a Solidity
@@ -136,3 +105,15 @@ once its "fixed when" check passes.
 - **Observed at:** `d463871`.
 - **Fixed when:** the `forge` tool installs a Rust codegen backend and
   `forge --version` reports a Rust toolchain.
+
+## The tag-hook test hangs with signed tags
+
+- **Symptom:** `tests/tag-hook.bats` hangs instead of finishing.
+- **Cause:** its throwaway repository inherits your global git config; with
+  `tag.gpgsign = true` the annotated-tag cases wait for a signing prompt. The
+  test unsets `CI`, `GITHUB_ACTIONS` and `ACT` only.
+- **Workaround:** run it with the global config ignored:
+  `GIT_CONFIG_GLOBAL=/dev/null bats tests/tag-hook.bats`; to override only the
+  key, `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=tag.gpgsign GIT_CONFIG_VALUE_0=false bats tests/tag-hook.bats`.
+- **Observed at:** `d463871`.
+- **Fixed when:** the suite passes while your global `tag.gpgsign` is `true`.
