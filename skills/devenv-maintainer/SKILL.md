@@ -125,6 +125,10 @@ source path and `$PWD` as `-I` arguments.
 guide also names `test-devenv`, `test-devenv-unit`, `test-devenv-integration`
 and `bats -r --jobs 1 tests`.
 
+`tests/tag-hook.bats` hangs with `tag.gpgsign = true`: run it with
+`GIT_CONFIG_GLOBAL=/dev/null bats tests/tag-hook.bats`. See
+`../devenv-troubleshooting/references/known-issues.md`.
+
 Test helpers: `tests/lib/{harness,suite,discover-suites,mock-framework}.nix`.
 Main-suite loader tests use `tests/fixtures/mock-framework/`, not production
 trees.
