@@ -43,8 +43,8 @@ The treefmt hook runs in check mode, but treefmt formats files in place and
 therefore leave a modified working tree.
 
 `typos` is the dangerous formatter: it runs in write mode
-(`typos --force-exclude --write-changes` over every file), and the template
-ships no typos configuration. A valid identifier that typos takes for a
+(`typos --force-exclude --write-changes` over every file), and a project may
+ship no typos configuration. A valid identifier that typos takes for a
 misspelling is rewritten in place - a crate name inside a Markdown document
 became an English word in eight places, code spans included. The hook then
 fails because files changed, and "stage what the formatter changed and commit
@@ -80,11 +80,21 @@ devenv shell -- prek run --all-files              # everything
 Keep a copy or a checksum of an uncommitted document before a hook run and
 compare it afterwards.
 
+To rehearse planned commits, use a throwaway clone: clone, copy the new files
+in, enter the clone's own project shell, run `prek run --files`, commit, and
+compare checksums. Hook rejections and rewrites show up before they touch the
+real checkout.
+
 ## proselint
 
 The rule `misc.phrasal_adjectives.ly` rejects a word ending in `ly` followed
 by a hyphen. A hyphenated toolchain name such as `nightly-<date>` trips it, and
 backticks do not exempt it. Reword it ("the nightly build of <date>").
+
+The rule `typography.diacritical_marks` rejects the English word "resume" in
+any role (noun or verb, capitalized or not) and asks for the accented noun; a
+heading such as "Resume protocol" fails the commit. Words that pass: continue,
+continuation, restart, pick up, resumption.
 
 The template's `.proselintrc.json` turns off only the curly-quotes and
 ellipsis typography checks.
@@ -154,6 +164,17 @@ skills (`.agents/skills/`, `.cursor/skills/`), agent integration and Spec Kit
 scaffold directories, and `stdlib/gitignore/templates/`, so installed skills
 are not linted. The end-of-file and trailing-whitespace hooks exclude
 `devenv.lock`.
+
+To keep hooks off a directory of verbatim source material, set both layers -
+`git-hooks.excludes` is a list of regular expressions, treefmt takes globs:
+
+```nix
+git-hooks.excludes = [ "^docs/source/" ];
+treefmt.config.settings.global.excludes = [ "docs/source/*" ];
+```
+
+With both, a verbatim file under that directory goes through hooks and commits
+byte-identical.
 
 ## Signed commits
 
