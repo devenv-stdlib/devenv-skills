@@ -36,6 +36,8 @@ the loader, covered by a sibling `tests/` suite.
    near miss.
 6. **Test beside the leaf**: `tools/<...>/<name>/tests/unit/` or
    `presets/<...>/<name>/tests/unit/`.
+7. **Make new files visible**: Nix evaluates only git-known files, so
+   `git add -N <path>` a new leaf or preset before evaluating it.
 
 ## Decide what you are writing
 

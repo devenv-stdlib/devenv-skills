@@ -1,7 +1,9 @@
 # Tool declarations
 
 A tool file lives anywhere under a `tools/` root and returns a declaration:
-an attrset, or a function of `lib` and `stdlib` returning one.
+an attrset, or a function of `lib` and `stdlib` returning one. A top-level
+function may not name `config`, `pkgs` or `options`; read those inside the
+`project` and `tasks` functions.
 
 ```nix
 # tools/profilers/cpu/samply.nix
@@ -17,7 +19,8 @@ an attrset, or a function of `lib` and `stdlib` returning one.
 
 The leaf's public path comes from its category plus name:
 `lang.python.linters` + `ruff` -> `python.lint.ruff`;
-`cache` + `mr-boxington` -> `cache.mr-boxington`;
+`lang.rust` + `forge` -> `rust.forge` (a leading `lang` is dropped,
+`linters` becomes `lint`); `cache` + `mr-boxington` -> `cache.mr-boxington`;
 `profilers.cpu` + `samply` -> `profilers.cpu.samply`.
 
 Enable with `tools.<name>.enable = true;` (the option is flat on the leaf
@@ -36,6 +39,9 @@ name, not the path). Presets refer to it as `tools.<path>`.
 | `tasks` | no | devenv tasks, registered as `<name>:<task>` while enabled. Attrset or function of module args. |
 | `dependsOn` | no | Tool names enabled together with this one. |
 | `provides` | no | Obligation ids covered while enabled. Must be known ids. |
+| `requiresSkills` | no | Skill refs (`skills.<name>`) or names this tool needs. |
+| `gitignore` | no | List of strings: patterns, comments or negations added to the managed `.gitignore` block while enabled. |
+| `minVersion` | no | Minimum framework version for the declaration. |
 | `defaultEnable` | no | Bool, default `false`. Rarely right. |
 | `categoryPolicy` | no | Override the policy id inherited from the category. `false` unbinds. |
 | `options` | no | Extra module options the tool declares. |
@@ -83,6 +89,32 @@ and `stdlib.binary.fromZipRelease`; the tool file owns version and hash.
 (That example names `stdlib` in the function signature:
 `{ stdlib, lib }: { ... }`.)
 
+### Binary tools from release archives
+
+`stdlib.binary.fromGithubRelease` installs exactly one file from the archive
+root (`sourceRoot = "."`): the archive must have the binary at its root, named
+`bin`. An archive that keeps its binary under `bin/` or ships extra payload
+(plugin libraries, for example) needs its own derivation in the tool file:
+
+- `fetchurl` per system with SRI hashes;
+- `autoPatchelfHook` on Linux;
+- `buildInputs = [ stdenv.cc.libc stdenv.cc.cc.lib ]` - prebuilt Rust binaries
+  link `libgcc_s`;
+- `autoPatchelfIgnoreMissingDeps = [ "<glob>" ]` for a plugin whose dependency
+  only its host process provides;
+- `dontConfigure = true; dontBuild = true; sourceRoot = ".";`.
+
+Build and run the binary against the nixpkgs the framework pins. A binary
+built against an older nixpkgs failed to start with
+`version 'GLIBC_2.38' not found`; built against the pinned one it ran. Say the
+glibc requirement in the tool's comment.
+
+Before pinning hashes, verify the release: signature and checksum file first,
+then derive the SRI hashes from the verified sums.
+
+`stdlib.binary.fromZipRelease` covers official zip releases (one binary at
+the zip root by default).
+
 ## project payload
 
 ```nix
@@ -106,7 +138,11 @@ and `stdlib.binary.fromZipRelease`; the tool file owns version and hash.
 ```
 
 - `project` must be a devenv module: options that exist in the consumer.
+- A declaration with its own `project` replaces the kind default: it must add
+  the package itself.
 - Prefer `pkgs.<attr>` and `config` reads over hard-coded paths.
+- A `lang.<x>` category binds the tool to that language's availability
+  policy; `categoryPolicy = false` unbinds it.
 - `tasks` lower to `<tool name>:<task name>`; a preset can export them with
   `exportTasks`.
 
