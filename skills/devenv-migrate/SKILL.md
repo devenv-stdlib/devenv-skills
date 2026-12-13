@@ -8,6 +8,10 @@ description: Move a hand-rolled devenv.nix, a devenv 1.x setup, or a non-devenv 
 The goal is parity first, cleanup second. Do not lose a working toolchain in
 the move.
 
+Run every command through the project shell from the repository root
+(`devenv shell -- <command>`). The banner it prints is status, not the
+command's result; `devenv-setup` has the shell, pin and template details.
+
 ## Phase 0 - inventory the old setup
 
 Read everything:
