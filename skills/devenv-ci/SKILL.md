@@ -33,9 +33,11 @@ Marketplace Actions stay opt-in. The advisories preset also adds
 
 ```sh
 devenv tasks run ci:update-language-matrix
+devenv tasks run ci:update-actionlint
 devenv tasks run ci:update-anti-slop
 devenv tasks run ci:update-pr-metrics
 devenv tasks run ci:update-aletheore
+devenv tasks run ci:update-advisories
 
 # or all generated files at once
 devenv tasks run stdlib:update-generated
@@ -58,6 +60,10 @@ overwrites your edit. Dry-run on shell entry reports stale files.
 - `stdlib.ci.attachments` - optional step slots (empty plan is a no-op).
 
 Cell rules live in the preset; change them there, not in generated YAML.
+
+The matrix is derived from the same `supported.*` policy options the local
+shell uses, and the shell banner prints it (`Build matrix (test.yml
+strategy)`), so a wrong cell is visible before CI runs.
 
 ## Local replay
 
