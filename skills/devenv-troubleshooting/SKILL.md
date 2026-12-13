@@ -108,6 +108,21 @@ fails with a gate message. Fix the version pin or the policy - do not silence
 the gate. In the publisher repo, bumping `devenv` also means checking
 `require_version` and the CLI install pin.
 
+## Known issues and workarounds
+
+Framework bugs and their workarounds live in one place,
+`references/known-issues.md`, each with the commit it was observed at and a
+check that tells you it is fixed. Delete entries there as they are fixed.
+
+| Symptom | Where to look |
+| --- | --- |
+| A hook rewrote valid identifiers | typos runs in write mode - `devenv-hooks`, its hooks-in-practice reference |
+| A binary tool fails with a GLIBC version error | built against an older nixpkgs - `devenv-authoring`, tool declarations |
+| `forge` is not a Rust compiler | `references/known-issues.md` |
+| An option cannot be set from the command line | devenv `-O` supports no list-of-strings type - `devenv-setup` |
+| `devenv.lock` changed after an input override | expected side effect - `devenv-setup` |
+| A commit ran another worktree's hooks | `references/known-issues.md` |
+
 ## Useful commands
 
 ```sh
