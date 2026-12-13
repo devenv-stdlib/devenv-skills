@@ -68,6 +68,46 @@ Known at the 2.4.0 pin:
 A complete obligation-meeting composition is in
 `examples/starter-presets/starter/` (copy to `presets/starter/`).
 
+## Rust toolchain
+
+```nix
+languages.rust.enable = true;
+languages.rust.channel = "stable";
+languages.rust.version = "1.98.1";
+supported.rust.min = "1.98.0";
+supported.rust.edition = "2024";
+```
+
+- `supported.<lang>.min` is required once a language is enabled.
+  `supported.rust.edition` must match `Cargo.toml`; 2024 needs rustc 1.85+.
+- `devenv.yaml` needs the `rust-overlay` input for channels other than
+  nixpkgs (the template adds it unpinned; the lock pins it).
+- Inside the shell `cargo` and `rustc` resolve to the toolchain's own `bin`
+  directory. `$DEVENV_PROFILE/bin/cargo` and `$DEVENV_PROFILE/bin/rustc` exist
+  too and are a stable way to name the shell's real toolchain when another
+  tool puts a `cargo` shim first on PATH (the build-cache preset does).
+- Enabling Rust makes C count as available, because devenv's Rust module
+  turns C tooling on. Symptoms: `Unused available categories: lang.c,
+  lang.c.linters` in the banner and the C template in the managed
+  `.gitignore`. Workaround: `stdlib.gitignore.languages.c = false;`. See
+  `../devenv-troubleshooting/references/known-issues.md`.
+- The toolchain catalog can lag upstream releases: a version newer than
+  `modules/languages/catalog.json` is rejected by the version gate. See the
+  same known-issues file.
+
+### Rust compilers: cargo and forge
+
+`supported.rust.compilers` is a unique list over `cargo` and `forge`, default
+`[ "cargo" ]`, never empty. Put it in a Nix file: `devenv -O` has no
+list-of-strings type, so it cannot be set from the command line.
+
+`presets.rust.forge` applies only when the list contains `forge`; with the
+default list it stays inert by design. **A name is not a contract:** at the
+2.4.0 pin the tool behind `forge` installs nixpkgs `foundry`, the Solidity
+toolkit (it also ships `cast`, `anvil` and `chisel`), not a Rust compiler
+backend. Read a tool leaf's `install` and `description` before trusting what
+its name suggests, and use `cargo` for Rust builds.
+
 ## Version policy
 
 ```nix

@@ -30,8 +30,8 @@ linters.commitlint.enable = true;
 Catalog names at the 2.4.0 pin:
 
 `nixfmt`, `statix`, `deadnix`, `nixf-diagnose`, `shellcheck`, `shfmt`,
-`yamlfmt`, `typos`, `actionlint`, `taplo`, `commitlint`, `gitleaks`,
-`proselint`, `lychee`, `check-json`, `check-toml`, `taplo-lint`,
+`yamlfmt`, `typos`, `vale`, `harper`, `actionlint`, `taplo`, `commitlint`,
+`gitleaks`, `proselint`, `lychee`, `check-json`, `check-toml`, `taplo-lint`,
 `trim-trailing-whitespace`, `end-of-file-fixer`, `check-added-large-files`,
 `check-case-conflicts`, `check-merge-conflicts`.
 
@@ -56,6 +56,35 @@ prek run --files foo.py     # one set of files
 - `git commit` runs pre-commit + commitlint; `git tag` is guarded by
   `hooks/reference-transaction` (installed on shell entry).
 - `DEVENV_SKIP_TAG_TESTS=1 git tag ...` bypasses the tag guard. Use sparingly.
+
+There is one `treefmt` git hook for every treefmt-backed check, plus the
+residual prek hooks. "Why did linter X not run" for `typos`, `statix`,
+`deadnix`, `nixfmt`, `nixf-diagnose`, `yamlfmt`, `shfmt`, `shellcheck`,
+`actionlint` or `rustfmt` is a treefmt question, not a missing hook. Details
+and the starter hook inventory: `references/hooks-in-practice.md`.
+
+Two open formatter issues at the pin: treefmt's rustfmt can be an older
+nixpkgs build than the shell's (format with `cargo fmt`, or set
+`treefmt.config.programs.rustfmt.package`), and yamlfmt rewrites Copier's
+`.copier-answers.yml` (exclude it in `treefmt.config.settings.global.excludes`).
+Both are in `../devenv-troubleshooting/references/known-issues.md`.
+
+## Before you trust a rewritten file
+
+A formatter hook can rewrite a file in place and then fail because it changed
+it. `typos` is the dangerous one: it runs in write mode, so a valid identifier
+it takes for a misspelling is silently replaced. After a hook rewrites
+anything, read the diff before staging. Never "stage what the formatter
+changed and commit again" blindly.
+
+```sh
+git diff                 # what did the hook change?
+git status -sb           # hooks and shell entries leave files behind
+```
+
+The full rule, including `typos.toml`, is in
+`references/hooks-in-practice.md`. Known framework issues that need a
+workaround live in `../devenv-troubleshooting/references/known-issues.md`.
 
 ## Custom hook
 
@@ -162,8 +191,15 @@ ls .git/hooks/
 - Tag blocked: the suite failed at tag time; fix the suite or use the
   documented bypass.
 
+## Bundled resources
+
+- `references/hooks-in-practice.md` - generated config and prek shims, the
+  starter hook inventory, typos/proselint traps, commitlint and debtmap
+  commands, what hooks ignore, signed commits.
+
 ## Related skills
 
 `devenv-ci` (remote checks), `devenv-policy-waivers` (which obligations these
 hooks provide), `devenv-authoring` (add a catalog linter upstream),
-`devenv-maintainer` (import guard and repo rules).
+`devenv-maintainer` (import guard and repo rules), `devenv-troubleshooting`
+(known issues and their workarounds).

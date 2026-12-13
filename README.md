@@ -17,6 +17,7 @@ obligations, tests included.
 | --- | --- |
 | `devenv-interview` | The user wants their dev environment set up, reshaped or personalized and has not spelled out every option. Interviews first, then edits. |
 | `devenv-setup` | A repo needs the devenv-stdlib pin and the `lib.devenv.load` call wired in from scratch. |
+| `devenv-shell` | Day-to-day work inside a project shell: the banner, timings, option and input overrides, generated files, the managed `.gitignore`, moving the pin. |
 | `devenv-languages` | Enabling or tuning a language toolchain (Python, Rust, Go, JS/TS, ...), its linters, type checkers and version policy. |
 | `devenv-authoring` | Writing a custom tool, preset, category overlay, policy, obligation provider or linter catalog entry - and testing it with nix-unit / BATS. |
 | `devenv-policy-waivers` | An obligation is open, or a project needs `providedBy` / `waiver` / category policy modes. |

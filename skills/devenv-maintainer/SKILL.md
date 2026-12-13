@@ -25,6 +25,28 @@ Languages stay **off** in this repo. Do not enable `languages.javascript` or
 `languages.typescript` to work on `docs/`; Node comes from `pkgs.nodejs`.
 `devenv.local.nix` is gitignored here.
 
+## Worktrees
+
+Work in a separate worktree, not the main checkout: several agents can share
+it. This repository uses `lane`:
+
+```sh
+lane new <name>    # branch + worktree under .lane/trees/<name>; prints the path
+lane merge         # land locally
+lane push          # push for a pull request
+```
+
+Never edit, stage or stash in the main checkout, and never signal a process you
+did not start.
+
+The hooks directory is shared by all worktrees: the prek shims carry an
+absolute `--config` path to whichever worktree entered its devenv shell last,
+so a commit from another worktree can run that worktree's hooks. Commit from
+inside your own worktree's shell (`devenv shell -- git commit -F <file>`), then
+prove it with
+`devenv shell -- prek run --from-ref origin/main --to-ref HEAD`. See
+`../devenv-troubleshooting/references/known-issues.md`.
+
 ## Daily loop
 
 ```sh
@@ -39,6 +61,9 @@ devenv update git-hooks      # refresh only the git-hooks lock input
 
 Do not edit `.devenv/` or other generated files.
 
+The preset suite prints an `Unused available categories` warning (for
+example `lang.rust.linters`); it is known noise, not a failure.
+
 ## Module layout
 
 `modules/` is topical: `devenv`, `hooks/`, `languages/`, `ides/`, `debtmap/`,
@@ -48,6 +73,23 @@ Do not edit `.devenv/` or other generated files.
 Split a module when it mixes concerns, grows past ~100 lines, or duplicates a
 pattern in the same directory. Obvious cuts land in the same change; large
 ambiguous moves need a proposed tree first.
+
+## Changing a tool's meaning
+
+Retargeting one tool touched eleven files in practice: the tool leaf, its
+preset, the cheat sheet under `cheats/`, `docs/content/languages.md`,
+`docs/content/tools.md`, the option description in
+`presets/<lang>/supported.nix`, a comment in
+`stdlib/private/versions-matrix.nix`, `devenv.local.nix.example`,
+`modules/languages/default.nix` and the two test files beside the leaves.
+Grep the whole tree for the old meaning and expect unrelated hits (installed
+skills, other language areas). The surface golden stays unchanged when no
+option, task or script name moves.
+
+When a tool's `project` payload needs tasks, guard them with
+`lib.optionals (options ? tasks)` - `mkIf` does not suppress "option does not
+exist" in test fixtures. `enterShell` is declared in the shared fixtures, so a
+tool may set it and a preset test can assert on it with `lib.hasInfix`.
 
 ## Tests
 
@@ -67,11 +109,25 @@ ambiguous moves need a proposed tree first.
 
 ```sh
 bats -r --jobs "$(nproc)" tests
-nix-unit -I nixpkgs=flake:nixpkgs -I devenv4monorepo=$PWD tools/scanners/aletheore/tests/unit/default.nix
+nix-unit -I nixpkgs=flake:nixpkgs -I "devenv4monorepo=$PWD" <leaf>/tests/unit/default.nix
+devenv tasks run nix-unit:test   # every discovered suite + the main suite
 test-devenv-unit
 test-devenv-integration
 build-act-image
 ```
+
+Quote the `-I` argument: a path with a space breaks the unquoted form. To run
+one suite without entering a devenv shell (which rewrites the shared hook
+shims), use `nix shell` with the pinned nixpkgs revision and pass the nixpkgs
+source path and `$PWD` as `-I` arguments.
+
+`nix-unit:test` writes JUnit XML under `junit/` (gitignored). The contributing
+guide also names `test-devenv`, `test-devenv-unit`, `test-devenv-integration`
+and `bats -r --jobs 1 tests`.
+
+`tests/tag-hook.bats` hangs with `tag.gpgsign = true`: run it with
+`GIT_CONFIG_GLOBAL=/dev/null bats tests/tag-hook.bats`. See
+`../devenv-troubleshooting/references/known-issues.md`.
 
 Test helpers: `tests/lib/{harness,suite,discover-suites,mock-framework}.nix`.
 Main-suite loader tests use `tests/fixtures/mock-framework/`, not production
@@ -104,6 +160,16 @@ docs-build   # docs/dist
 
 Keep `docs/content/stdlib.md` field tables in sync with the code. The README
 is marketing - do not mirror the docs into it.
+
+The framework lints prose harder than a consumer does: harper with
+`.harper-dictionary.txt` (append the new term in order), vale, proselint,
+lychee and typos. Documentation prose is written as long single lines. A new
+technical term can need a dictionary line.
+
+A fresh worktree may report `.github/workflows/test.yml` and
+`.github/workflows/advisories.yml` as stale; do not regenerate them in a change
+that did not touch the matrix or advisories (see
+`../devenv-troubleshooting/references/known-issues.md`).
 
 ## Toolchain catalog
 

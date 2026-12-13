@@ -12,7 +12,8 @@ toolchain, and where the framework catalog is loaded through one pin.
 
 - Nix with flakes enabled, and `devenv` on PATH.
   `./setup.sh` from the devenv-stdlib checkout installs both, or follow
-  https://devenv.sh/getting-started/.
+  https://devenv.sh/getting-started/. On a host where `devenv` is installed for
+  login shells only, wrap commands with `bash -lc` (see `devenv-shell`).
 - Ubuntu 24.04 or 26.04 LTS, x86_64 or aarch64 (the supported hosts).
 - git, and optionally direnv + nix-direnv.
 - A devenv-stdlib revision to pin: a release tag when one exists, otherwise
@@ -70,6 +71,11 @@ require_version: true
 Drop inputs the repo does not need. Keep `nixpkgs.follows` - it is lockfile
 wiring, not a binary cache.
 
+The template also wires `nix-log` (`github:rvolosatovs/nix-log`), the private
+backend for `stdlib.log`; it is optional, and tools read `stdlib.log`, never
+the input. Add `rust-overlay` only when Rust channels other than nixpkgs are
+used, and `nixpkgs-python` only when `languages.python.version` is set.
+
 **Do not** import the pin under `imports:` with `flake: false`. That pulls the
 remote's own `devenv.nix` (the publisher dogfood checkout), not a consumer
 module. Pin the flake as an input and put the load call in `./devenv.nix`.
@@ -104,6 +110,8 @@ Notes:
   `stdlib`) or an attrset. See `devenv-authoring`.
 - `devenvModules` unions the pin's language/service snapshot with the ids in
   the devenv tree.
+- Agent skills declarations and files that git does not know yet: see
+  `devenv-shell`.
 
 ## Step 3 - local overrides
 
@@ -147,8 +155,12 @@ devenv allow
 ```sh
 devenv shell -- true        # evaluates and enters the shell
 devenv info                 # versions and inputs
-devenv test                 # if enterTest / tests exist
+devenv test                 # builds the shell and runs enterTest
 ```
+
+`devenv test` runs `enterTest`, not your language's test runner: a Rust
+consumer gets no `cargo test` unless `enterTest` runs it. Add the test command
+you want to `enterTest` in `devenv.local.nix`.
 
 If the first evaluation fails:
 
@@ -158,6 +170,17 @@ If the first evaluation fails:
   lock.
 
 Commit `devenv.lock`. It is the reproduction record.
+
+For everything after this first shell - reading the banner, overriding options
+or inputs, refreshing generated files, moving the pin - use `devenv-shell`.
+
+## Starting from the template
+
+The Copier template (`devenv-stdlib/devenv-stdlib-template`) renders this
+whole bootstrap: the pin in `devenv.yaml`, the loader call, `devenv.local.nix`,
+`flake.nix`, the starter presets and the CI workflow. Pick a full commit SHA
+for `stdlib_ref` until release tags exist. `references/template.md` lists what
+it renders and which inputs it wires.
 
 ## Monorepo patterns
 
@@ -174,19 +197,6 @@ Pick one and state it in the plan:
 For option 2, keep the pin revision identical across roots or the toolchains
 drift again.
 
-## Updating the pin
-
-```sh
-# edit the url/revision in devenv.yaml, then
-devenv update
-devenv shell -- true
-devenv tasks run devenv:test-devenv-unit   # if the repo has tests
-```
-
-Bump deliberately: read the pin's release notes / `docs/content/stdlib.md`
-for renamed options. `lib.version` and `lib.apiVersion` are available from
-`inputs.devenv-stdlib.lib`.
-
 ## What "done" looks like
 
 - `devenv.yaml` pins one revision and follows nixpkgs.
@@ -196,8 +206,13 @@ for renamed options. `lib.version` and `lib.apiVersion` are available from
 - `devenv shell -- true` succeeds.
 - The user knows whether `devenv.local.nix` is committed or personal.
 
+## Bundled resources
+
+- `references/template.md` - what the Copier template renders and which
+  inputs it wires.
+
 ## Related skills
 
-`devenv-interview` (decide what to enable), `devenv-languages`,
-`devenv-hooks`, `devenv-ci`, `devenv-migrate` (bring an existing setup over),
-`devenv-troubleshooting`.
+`devenv-shell` (everything after the first shell), `devenv-interview` (decide
+what to enable), `devenv-languages`, `devenv-hooks`, `devenv-ci`,
+`devenv-migrate` (bring an existing setup over), `devenv-troubleshooting`.

@@ -117,6 +117,9 @@ in
 }
 ```
 
+A tool meta test can read the leaf instead of re-declaring it:
+`stdlib.mkTool.specs [ <devenv4monorepo/tools/.../leaf.nix> ]`.
+
 ### Test 2 - project payload with evalModules
 
 Use a fixture that declares only the options your project payload touches.
@@ -212,6 +215,12 @@ If the public module needs the full devenv option surface, reuse a minimal
 devenv fixture from the pin's tests rather than re-declaring hundreds of
 options.
 
+For an offline stub of a binary tool, write
+`package = pkgs': pkgs'.<stub-attr> or (release pkgs');` in the leaf and set
+`_module.args.pkgs = { <stub-attr> = "fixture-string"; };` in the test. Pick a
+stub attribute that does not exist in the pinned nixpkgs: a tool's own name can
+already be an unrelated nixpkgs package.
+
 ### Test 3 - category overlay
 
 ```nix
@@ -280,8 +289,20 @@ update:
 - `tests/unit/surface.nix` - option paths, task names, script names declared
   by loading the catalog.
 
-A removal or rename there is a breaking change. Add a line for an addition;
+The surface golden evaluates with `pkgs = throw "surface goldens must not
+force pkgs"`: declaring options and task names must never force `pkgs`. A tool
+without tasks or new options leaves the golden unchanged; an addition is one
+line; a removal or rename is a breaking change. Add a line for an addition;
 never hand-delete a path just to make the test pass.
+
+## Import guard
+
+Only files under `stdlib/`, `flake.nix` and the tests listed in
+`modules/hooks/import-guard-tests.txt` may name `stdlib/` by path. The list is
+ordered and has no wildcards, and the hook rejects an entry that no longer
+names `stdlib/`: a rewritten test that is on the list must keep importing
+stdlib by path. Tests beside a leaf are exempt; a leaf takes the `stdlib`
+argument instead.
 
 ## BATS
 
