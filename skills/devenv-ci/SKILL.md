@@ -44,7 +44,10 @@ devenv tasks run stdlib:update-generated
 ```
 
 Commit the generated YAML. Do not hand-edit it - the next generation
-overwrites your edit. Dry-run on shell entry reports stale files.
+overwrites your edit. Dry-run on shell entry reports stale files. A fresh
+worktree can report `test.yml` and `advisories.yml` as stale with no local
+cause: do not regenerate them in passing (see
+`../devenv-troubleshooting/references/known-issues.md`).
 
 ## The language matrix
 
