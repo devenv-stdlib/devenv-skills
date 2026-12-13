@@ -63,6 +63,12 @@ residual prek hooks. "Why did linter X not run" for `typos`, `statix`,
 `actionlint` or `rustfmt` is a treefmt question, not a missing hook. Details
 and the starter hook inventory: `references/hooks-in-practice.md`.
 
+Two open formatter issues at the pin: treefmt's rustfmt can be an older
+nixpkgs build than the shell's (format with `cargo fmt`, or set
+`treefmt.config.programs.rustfmt.package`), and yamlfmt rewrites Copier's
+`.copier-answers.yml` (exclude it in `treefmt.config.settings.global.excludes`).
+Both are in `../devenv-troubleshooting/references/known-issues.md`.
+
 ## Before you trust a rewritten file
 
 A formatter hook can rewrite a file in place and then fail because it changed
