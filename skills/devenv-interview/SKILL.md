@@ -139,6 +139,13 @@ obviously dead, mention it and ask.
 
 Run what the environment allows, in this order:
 
+> When `devenv-tasks-mcp` is running (`devenv up` starts it), call the MCP tool
+> for a task instead of `devenv tasks run` - the tool name is the task name
+> sanitized (`devenv:test-devenv-unit` -> `devenv_test-devenv-unit`). Each tool
+> takes an optional `mode` (`before`, `single`, `after`, `all`; default
+> `before`). The CLI commands below remain the fallback when the server is not
+> running.
+
 ```sh
 devenv shell -- true                    # evaluates and enters the shell
 devenv tasks run devenv:test-devenv-unit # nix-unit + BATS when stdlib provides it

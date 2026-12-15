@@ -27,6 +27,13 @@ Languages stay **off** in this repo. Do not enable `languages.javascript` or
 
 ## Daily loop
 
+> When `devenv-tasks-mcp` is running (`devenv up` starts it), call the MCP tool
+> for a task instead of `devenv tasks run` - the tool name is the task name
+> sanitized (`devenv:test-devenv-unit` -> `devenv_test-devenv-unit`). Each tool
+> takes an optional `mode` (`before`, `single`, `after`, `all`; default
+> `before`). The CLI commands below remain the fallback when the server is not
+> running.
+
 ```sh
 devenv shell
 # edit modules/, stdlib/, docs/content/, presets/, tools/, tests/

@@ -31,6 +31,13 @@ Marketplace Actions stay opt-in. The advisories preset also adds
 
 ## Generate and commit
 
+> When `devenv-tasks-mcp` is running (`devenv up` starts it), call the MCP tool
+> for a task instead of `devenv tasks run` - the tool name is the task name
+> sanitized (`ci:update-language-matrix` -> `ci_update-language-matrix`). Each
+> tool takes an optional `mode` (`before`, `single`, `after`, `all`; default
+> `before`). The CLI commands below remain the fallback when the server is not
+> running.
+
 ```sh
 devenv tasks run ci:update-language-matrix
 devenv tasks run ci:update-anti-slop

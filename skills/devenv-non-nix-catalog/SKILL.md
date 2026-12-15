@@ -65,6 +65,12 @@ Duplicate names across the two files fail evaluation.
 Flag-first tasks (they create `catalog.local.toml` from the root example when
 missing):
 
+> When `devenv-tasks-mcp` is running (`devenv up` starts it), call the MCP tool
+> for a task instead of `devenv tasks run` - the tool name is the task name
+> sanitized (`non-nix:add-local` -> `non-nix_add-local`). Each tool takes an
+> optional `mode` (`before`, `single`, `after`, `all`; default `before`). The
+> CLI commands below remain the fallback when the server is not running.
+
 ```sh
 # Team / monorepo tools (catalog.local.toml)
 devenv tasks run non-nix:add-local -- \
