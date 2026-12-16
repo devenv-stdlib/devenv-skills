@@ -130,11 +130,11 @@ devenv -q shell -- bash -c 'cmd1 && cmd2'  # several ad-hoc commands, one entry
 devenv -q shell -- cmd >/tmp/out 2>&1 || tail -n 40 /tmp/out  # tail on failure
 ```
 
-- For anything the repo defines as a task, prefer its MCP tool when the tasks
-  server runs (`devenv up` starts it; the tool name is the task name
-  sanitized): it is discoverable from the tool list and prints only the task
-  output. Fall back to `devenv tasks run <task>` (add `--mode single` to skip
-  dependency tasks you do not need).
+- For anything the repo defines as a task, prefer its tool on the stdlib MCP
+  server (`devenv-tasks-mcp`; `devenv up` starts it; the tool name is the task
+  name sanitized): it is discoverable from the tool list and prints only the
+  task output. Fall back to `devenv tasks run <task>` (add `--mode single` to
+  skip dependency tasks you do not need).
 - `-q` silences devenv logs only. Add `-O stdlib.report.enterShell:bool false`
   to drop the stdlib status report, or set `stdlib.report.enterShell = false`
   in `devenv.local.nix` for agent sessions.
