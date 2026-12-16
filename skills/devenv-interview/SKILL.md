@@ -185,6 +185,28 @@ Offer to commit with a Conventional Commits subject (`feat(devenv): ...`).
 - `references/option-map.md` - answer -> option path, with the file it belongs in.
 - `scripts/inspect-devenv.py` - read-only repo inventory used in Phase 0.
 
+## Running commands
+
+Enter the environment once per batch, not once per command: every
+`devenv shell` entry re-runs enterShell (hook install, formatters, the status
+report), so N commands in N shells pay that cost N times.
+
+```sh
+devenv tasks run <task>                    # a defined task: no shell entry
+devenv -q shell -- bash -c 'cmd1 && cmd2'  # several ad-hoc commands, one entry
+devenv -q shell -- cmd >/tmp/out 2>&1 || tail -n 40 /tmp/out  # tail on failure
+```
+
+- Prefer `devenv tasks run` (or the tasks MCP tool when `devenv up` runs it)
+  over `devenv shell` for anything the repo defines as a task: it skips
+  enterShell and prints only the task output. Add `--mode single` to skip
+  dependency tasks you do not need.
+- `-q` silences devenv logs only. Add `-O stdlib.report.enterShell:bool false`
+  to drop the stdlib status report, or set `stdlib.report.enterShell = false`
+  in `devenv.local.nix` for agent sessions.
+- Keep output small: leave `--show-output` off unless debugging, pipe through
+  `tail`/`rg`, or read a log file instead of printing everything.
+
 ## Related skills
 
 - `devenv-setup` - wiring the pin from zero.

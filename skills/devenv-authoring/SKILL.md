@@ -240,6 +240,28 @@ The full evalModules fixture for a project test is in
   golden files, BATS conventions, what to test per entity, debugging tests.
 - `scripts/scaffold-entity.py` - creates a leaf + test skeleton.
 
+## Running commands
+
+Enter the environment once per batch, not once per command: every
+`devenv shell` entry re-runs enterShell (hook install, formatters, the status
+report), so N commands in N shells pay that cost N times.
+
+```sh
+devenv tasks run <task>                    # a defined task: no shell entry
+devenv -q shell -- bash -c 'cmd1 && cmd2'  # several ad-hoc commands, one entry
+devenv -q shell -- cmd >/tmp/out 2>&1 || tail -n 40 /tmp/out  # tail on failure
+```
+
+- Prefer `devenv tasks run` (or the tasks MCP tool when `devenv up` runs it)
+  over `devenv shell` for anything the repo defines as a task: it skips
+  enterShell and prints only the task output. Add `--mode single` to skip
+  dependency tasks you do not need.
+- `-q` silences devenv logs only. Add `-O stdlib.report.enterShell:bool false`
+  to drop the stdlib status report, or set `stdlib.report.enterShell = false`
+  in `devenv.local.nix` for agent sessions.
+- Keep output small: leave `--show-output` off unless debugging, pipe through
+  `tail`/`rg`, or read a log file instead of printing everything.
+
 ## Related skills
 
 `devenv-languages` (language presets), `devenv-policy-waivers` (obligations),
