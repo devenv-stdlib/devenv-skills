@@ -35,14 +35,16 @@ Languages stay **off** in this repo. Do not enable `languages.javascript` or
 > running.
 
 ```sh
-devenv shell
 # edit modules/, stdlib/, docs/content/, presets/, tools/, tests/
-devenv test                  # enterTest + BATS
-test-devenv                  # unit then integration
-test-devenv-unit             # nix-unit + BATS
-test-devenv-integration      # nixosTest, actionlint, act
-devenv update git-hooks      # refresh only the git-hooks lock input
+# tasks run without a shell entry (see "Running commands"):
+devenv tasks run devenv:test-devenv-unit         # nix-unit + BATS
+devenv tasks run devenv:test-devenv-integration  # nixosTest, actionlint, act
+devenv test                                     # enterTest + BATS
+devenv update git-hooks                         # refresh only the git-hooks lock input
 ```
+
+Inside an interactive shell the shortcuts `test-devenv`, `test-devenv-unit`
+and `test-devenv-integration` do the same.
 
 Do not edit `.devenv/` or other generated files.
 
@@ -169,6 +171,28 @@ Work one feature per worktree/branch; stack related PRs with `gh stack`.
 - [ ] Import guard passes.
 - [ ] Generated files regenerated, not hand-edited.
 - [ ] No language enables in the publisher `devenv.nix`.
+
+## Running commands
+
+Enter the environment once per batch, not once per command: every
+`devenv shell` entry re-runs enterShell (hook install, formatters, the status
+report), so N commands in N shells pay that cost N times.
+
+```sh
+devenv tasks run <task>                    # a defined task: no shell entry
+devenv -q shell -- bash -c 'cmd1 && cmd2'  # several ad-hoc commands, one entry
+devenv -q shell -- cmd >/tmp/out 2>&1 || tail -n 40 /tmp/out  # tail on failure
+```
+
+- Prefer `devenv tasks run` (or the tasks MCP tool when `devenv up` runs it)
+  over `devenv shell` for anything the repo defines as a task: it skips
+  enterShell and prints only the task output. Add `--mode single` to skip
+  dependency tasks you do not need.
+- `-q` silences devenv logs only. Add `-O stdlib.report.enterShell:bool false`
+  to drop the stdlib status report, or set `stdlib.report.enterShell = false`
+  in `devenv.local.nix` for agent sessions.
+- Keep output small: leave `--show-output` off unless debugging, pipe through
+  `tail`/`rg`, or read a log file instead of printing everything.
 
 ## Related skills
 
