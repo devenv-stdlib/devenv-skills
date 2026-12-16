@@ -169,15 +169,16 @@ Enter the environment once per batch, not once per command: every
 report), so N commands in N shells pay that cost N times.
 
 ```sh
-devenv tasks run <task>                    # a defined task: no shell entry
+devenv tasks run <task>                    # defined task (prefer its MCP tool)
 devenv -q shell -- bash -c 'cmd1 && cmd2'  # several ad-hoc commands, one entry
 devenv -q shell -- cmd >/tmp/out 2>&1 || tail -n 40 /tmp/out  # tail on failure
 ```
 
-- Prefer `devenv tasks run` (or the tasks MCP tool when `devenv up` runs it)
-  over `devenv shell` for anything the repo defines as a task: it skips
-  enterShell and prints only the task output. Add `--mode single` to skip
-  dependency tasks you do not need.
+- For anything the repo defines as a task, prefer its MCP tool when the tasks
+  server runs (`devenv up` starts it; the tool name is the task name
+  sanitized): it is discoverable from the tool list and prints only the task
+  output. Fall back to `devenv tasks run <task>` (add `--mode single` to skip
+  dependency tasks you do not need).
 - `-q` silences devenv logs only. Add `-O stdlib.report.enterShell:bool false`
   to drop the stdlib status report, or set `stdlib.report.enterShell = false`
   in `devenv.local.nix` for agent sessions.
